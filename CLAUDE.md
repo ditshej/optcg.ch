@@ -34,8 +34,8 @@
 - Branch `task/design-prototypes-a` (draft PR #20) is parked: do not merge or reuse it.
 - Public repo: no hosting details, internal tool/agent names, task numbers or secrets in files,
   commits or PRs. No screenshots in the repo (`docs/review/` is ignored).
-- Deploy only on an explicit go from the owner (`./deploy.sh`, see `docs/deployment.md`). Never
-  edit files on the server.
+- Deploy only on an explicit go from the owner (`./deploy.sh` deploys the newest `v*` tag, not
+  `main`; see `docs/deployment.md`). Never edit files on the server.
 
 ## Enforcement
 
