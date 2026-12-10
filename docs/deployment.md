@@ -17,7 +17,8 @@
 
 ```bash
 cp .env.deploy.example .env.deploy   # once, values: ask the maintainer
-./deploy.sh
+./deploy.sh          # newest release tag (v*)
+./deploy.sh v1.2.0   # a given release tag
 ```
 
 Requirements on the Mac: PHP 8.5, Composer, rsync, and the SSH key for the
@@ -25,13 +26,17 @@ server.
 
 What happens:
 
-1. `deploy.sh` fetches the deploy branch from GitHub and runs
-   `composer install --no-dev --optimize-autoloader` in a temporary
-   directory, with `composer.json`, `composer.lock` and `src/` of that branch.
+1. `deploy.sh` fetches the tags from GitHub and takes the newest `v*` tag
+   (or the one given).
+2. It runs `composer install --no-dev --optimize-autoloader` in a temporary
+   directory, with `composer.json`, `composer.lock` and `src/` of that tag.
    The local `vendor/` (with dev packages) is not touched.
-2. It uploads that `vendor/` with `rsync --delete` to the server.
-3. It runs `_deploy.sh` on the server over SSH: branch check, clean working
-   tree check, `git pull --ff-only`.
+3. It uploads that `vendor/` with `rsync --delete` to the server.
+4. It runs `_deploy.sh` on the server over SSH: clean working tree check,
+   fetch the tags, check the tag out (detached).
+
+`main` is never deployed: what is not released does not go live. The old
+`DEPLOY_BRANCH` setting is gone; remove it from `.env.deploy`.
 
 Composer runs on the Mac because the SSH shell on the server has no PHP 8.5
 (the newest there is 8.3). The web server runs PHP 8.5, set per domain in
@@ -43,16 +48,18 @@ the repository owner.**
 
 ## Rollback
 
-`git revert` on `main`, then `./deploy.sh` again. Never change files on the
-server: the next deploy aborts on a dirty working tree.
+Deploy the older release tag: `./deploy.sh <older tag>`. Never change files
+on the server: the next deploy aborts on a dirty working tree.
 
 ## When the deploy aborts
 
-- "server is on branch …": on the server `git checkout main`.
+- "no release tag (v*) found": make a release first (e.g. `v0.1.0`) and push
+  the tag.
+- "tag … not found on origin": the tag is missing on GitHub or misspelt;
+  push it or check `git tag --list 'v*'`.
+- "not a release tag (v*)": the argument must start with `v`.
 - "uncommitted changes …": on the server `git status`, find out where the
   change came from, then `git checkout -- <file>`.
-- `git pull` not a fast-forward: someone committed on the server. Do not
-  merge there; ask.
 - Permission denied (publickey) towards GitHub: `ssh -T git@github-optcg`
   on the server; is the deploy key still on GitHub?
 - Composer fails on the Mac: check `php -v` (must be 8.5) and the extensions
