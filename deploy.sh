@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 
-# Runs on the Mac. Builds the production vendor/ from the branch on GitHub,
-# uploads it, then triggers _deploy.sh over SSH, which pulls the code.
+# Runs on the Mac. Deploys the newest release tag (v*), or the tag given as
+# argument: ./deploy.sh v1.2.0. Builds the production vendor/ from that tag,
+# uploads it, then triggers _deploy.sh over SSH, which checks the tag out.
 # Composer runs here because the server's SSH shell has no PHP 8.5.
 
 cd "$(dirname "$0")"
@@ -18,17 +19,33 @@ set -a
 . ./.env.deploy
 set +a
 
-BRANCH="${DEPLOY_BRANCH:-main}"
+git fetch --quiet --tags origin
 
-# Build from the pushed branch, not from the local working tree, so vendor/
-# matches the composer.lock the server is about to pull. The local vendor/
-# (with dev packages) stays untouched.
+TAG="${1:-$(git tag --list 'v*' --sort=-v:refname | head -n 1)}"
+if [ -z "$TAG" ]; then
+    echo "Deploy aborted: no release tag (v*) found. Make a release first, e.g. v0.1.0." >&2
+    exit 1
+fi
+case "$TAG" in
+    v*) ;;
+    *)
+        echo "Deploy aborted: '$TAG' is not a release tag (v*)." >&2
+        exit 1
+        ;;
+esac
+if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+    echo "Deploy aborted: tag '$TAG' not found on origin." >&2
+    exit 1
+fi
+
+# Build from the tag, not from the local working tree, so vendor/ matches the
+# composer.lock the server is about to check out. The local vendor/ (with dev
+# packages) stays untouched.
 build_dir=$(mktemp -d)
 trap 'rm -rf "$build_dir"' EXIT
 
-echo "Building vendor/ from origin/$BRANCH..."
-git fetch --quiet origin "$BRANCH"
-git archive FETCH_HEAD composer.json composer.lock src | tar -x -C "$build_dir"
+echo "Building vendor/ from $TAG..."
+git archive "refs/tags/$TAG" composer.json composer.lock src | tar -x -C "$build_dir"
 composer install --working-dir="$build_dir" --no-dev --optimize-autoloader --no-interaction --quiet
 
 echo "Uploading vendor/..."
@@ -36,6 +53,6 @@ rsync -az --delete -e "ssh -p $DEPLOY_PORT" \
     "$build_dir/vendor/" \
     "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/vendor/"
 
-echo "Deploying..."
+echo "Deploying $TAG..."
 ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" -t \
-    "cd '$DEPLOY_PATH' && DEPLOY_BRANCH='$BRANCH' sh ./_deploy.sh"
+    "cd '$DEPLOY_PATH' && sh ./_deploy.sh '$TAG'"

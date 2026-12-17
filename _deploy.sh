@@ -1,17 +1,21 @@
 #!/bin/sh
 set -eu
 
-# Runs on the server, inside the checkout. No PHP runs here: the SSH shell
-# has no PHP 8.5, so deploy.sh builds vendor/ on the Mac and uploads it.
+# Runs on the server, inside the checkout. Checks out the release tag that
+# deploy.sh passes in. No PHP runs here: the SSH shell has no PHP 8.5, so
+# deploy.sh builds vendor/ on the Mac and uploads it.
 
-BRANCH="${DEPLOY_BRANCH:-main}"
+TAG="${1:?usage: _deploy.sh <tag>}"
 
-current_branch=$(git rev-parse --abbrev-ref HEAD)
-if [ "$current_branch" != "$BRANCH" ]; then
-    echo "Deploy aborted: server is on branch '$current_branch', expected '$BRANCH'." >&2
-    echo "Fix on the server with: git checkout $BRANCH" >&2
-    exit 1
-fi
+case "$TAG" in
+    v*) ;;
+    *)
+        echo "Deploy aborted: '$TAG' is not a release tag (v*)." >&2
+        exit 1
+        ;;
+esac
+
+git fetch --quiet --tags origin
 
 # diff-index compares stat data; refresh first so a touched but unchanged
 # file (Plesk fixing permissions) does not count as a change.
@@ -22,6 +26,6 @@ if ! git -c core.fileMode=false diff-index --quiet HEAD --; then
     exit 1
 fi
 
-git pull --ff-only origin "$BRANCH"
+git checkout --quiet --detach "refs/tags/$TAG"
 
-echo "Deployed: $(git rev-parse --short HEAD)"
+echo "Deployed: $TAG ($(git rev-parse --short HEAD))"
