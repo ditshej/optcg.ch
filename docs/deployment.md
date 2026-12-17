@@ -4,14 +4,14 @@
 
 | | |
 | --- | --- |
-| Server | Plesk shared hosting; connection values: ask the maintainer |
+| Server | Shared hosting; connection values: ask the maintainer |
 | Domain | `https://optcg.ch` |
-| Checkout | `/optcg.ch` (Plesk chroot, `~` is `/`) |
+| Checkout | `/optcg.ch` (chroot, `~` is `/`) |
 | Document root | `optcg.ch/public` |
 | PHP | domain 8.5 (FPM, Apache); no PHP runs over SSH |
 | Database | none |
 | Git remote on the server | `git@github-optcg:ditshej/optcg.ch.git` |
-| Deploy key | `~/.ssh/optcg-deploy` on the server, read-only on GitHub ("plesk metanet") |
+| Deploy key | `~/.ssh/optcg-deploy` on the server, read-only on GitHub (named after the hosting account) |
 
 ## Deploy
 
@@ -40,7 +40,7 @@ What happens:
 
 Composer runs on the Mac because the SSH shell on the server has no PHP 8.5
 (the newest there is 8.3). The web server runs PHP 8.5, set per domain in
-Plesk. `vendor/` is in `.gitignore`, so the upload does not make the working
+the hosting panel. `vendor/` is in `.gitignore`, so the upload does not make the working
 tree dirty.
 
 **Nobody runs a deploy against the live server without an explicit go from
@@ -65,14 +65,14 @@ on the server: the next deploy aborts on a dirty working tree.
 - Composer fails on the Mac: check `php -v` (must be 8.5) and the extensions
   `curl`, `dom` and `gd`.
 - The page shows "Composer detected issues in your platform": the domain PHP
-  in Plesk is not 8.5, or an extension is missing there.
+  in the hosting panel is not 8.5, or an extension is missing there.
 
 ## First setup
 
-Started on 2026-10-23, guided by an agent with the skill `rig-plesk-deploy`.
+Started on 2026-10-23, guided by an agent.
 Finished on 2026-10-24; first deploy was `faf3182`.
 
-- [x] Domain in Plesk and served
+- [x] Domain set up in the hosting panel and served
 - [x] Document root, PHP version, SSL
 - [x] Backup of `~/.ssh/config`, key created, `Host` block added
 - [x] Deploy key on GitHub, read-only; `ssh -T` names the right repository
