@@ -1,0 +1,12 @@
+AI review v0.1.0
+Commit: 205ea671bd8b6716961800f79e5d3acae52c739b
+Range: initial..205ea67
+Model: claude-opus-5-5
+Date: 2026-12-17
+Status: pass
+
+Blocking findings:
+- none
+
+Minor findings:
+- docs/deployment.md:7 names the hosting panel and provider (also lines 9, 14, 43, 68, 72, 75 and _deploy.sh:21); CLAUDE.md forbids hosting details in the public repo (issue: DIT-936)
