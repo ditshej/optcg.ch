@@ -28,3 +28,17 @@ links:
     description: "Tournament prize payout calculator for One Piece Card Game events."
     language: en
     icon_source: fetched
+
+  - id: players-hub
+    title: Players Hub
+    url: "https://hub.optcg.ch/"
+    description: "Claim your player profile and see your stats from your local tournaments."
+    language: en
+    icon_source: manual
+
+  - id: op-dealwatcher
+    title: OP Dealwatcher
+    url: "https://opdealwatcher.com/"
+    description: "Price tracker for sealed products in 140+ shops for Switzerland, prices in CHF."
+    language: de
+    icon_source: fetched
