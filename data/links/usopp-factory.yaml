@@ -42,3 +42,10 @@ links:
     description: "Price tracker for sealed products in 140+ shops for Switzerland, prices in CHF."
     language: de
     icon_source: fetched
+
+  - id: grandline3d
+    title: Grand Line 3D
+    url: "https://grandline3d.vercel.app/?lang=en"
+    description: "Interactive 3D world map of One Piece with 95 canon islands and the Red Line."
+    language: en
+    icon_source: manual
